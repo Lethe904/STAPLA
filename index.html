@@ -306,6 +306,23 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
+    .form-group {
+      min-width: 0;
+    }
+    
+    .date-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    
+    input[type="date"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    
     input:focus {
       outline: none;
       border-color: var(--blue-core);
