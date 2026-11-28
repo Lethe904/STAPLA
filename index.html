@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>STAPLA // COVERT STUDY TERMINAL</title>
+  <style>
+    :root {
+      --bg-void: #000000;
+      --bg-surface: #06080c;
+      --bg-panel: rgba(9, 13, 20, 0.94);
+      --bg-card: rgba(13, 18, 28, 0.88);
+      --bg-input: #030508;
+
+      --line-faint: rgba(56, 189, 248, 0.08);
+      --line-dim: rgba(56, 189, 248, 0.22);
+      --line-bright: rgba(56, 189, 248, 0.65);
+
+      --ink-primary: #f1f5f9;
+      --ink-secondary: #94a3b8;
+      --ink-muted: #526071;
+
+      --blue-core: #38bdf8;
+      --blue-deep: #0284c7;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --blue-glow: rgba(56, 189, 248, 0.35);
+
+      --accent-white: #ffffff;
+      --accent-warn: #f59e0b;
+      --accent-alert: #ef4444;
+      --accent-done: #475569;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Consolas", "Monaco", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.09) 0%, transparent 62%),
+        linear-gradient(var(--line-faint) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-faint) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.25);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.5);
+    }
+
+    .hud-frame {
+      width: 100%;
+      max-width: 1180px;
+      height: 90vh;
+      min-height: 680px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line-dim);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.96), inset 0 0 32px rgba(2, 132, 199, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .hud-frame::before,
+    .hud-frame::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--blue-core);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 20;
+      filter: drop-shadow(0 0 6px var(--blue-glow));
+    }
+    .hud-frame::before {
+      top: 6px;
+      left: 6px;
+      border-width: 2px 0 0 2px;
+    }
+    .hud-frame::after {
+      bottom: 6px;
+      right: 6px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--line-dim);
+      background: linear-gradient(90deg, rgba(6, 10, 18, 0.95), rgba(10, 18, 30, 0.92));
+      font-family: var(--font-mono);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--accent-white);
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--blue-core);
+      box-shadow: 0 0 12px var(--blue-core);
+      transform: rotate(45deg);
+    }
+
+    .clearance-tag {
+      font-size: 0.68rem;
+      color: var(--blue-core);
+      border: 1px solid var(--line-dim);
+      padding: 2px 8px;
+      letter-spacing: 0.14em;
+      background: var(--blue-soft);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .save-indicator {
+      font-size: 0.68rem;
+      color: var(--blue-core);
+      letter-spacing: 0.1em;
+      opacity: 0.85;
+    }
+
+    .sys-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue-core);
+      box-shadow: 0 0 8px var(--blue-core);
+      margin-right: 6px;
+      animation: pulse-op 2.2s infinite;
+    }
+
+    @keyframes pulse-op {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .live-clock {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--blue-core);
+      text-shadow: 0 0 12px var(--blue-glow);
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 22px 24px;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .hud-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-dim);
+    }
+
+    .btn-hud {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 12px 26px;
+      min-height: 44px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border-radius: 2px;
+    }
+
+    .btn-hud:hover {
+      border-color: var(--blue-core);
+      color: var(--accent-white);
+      background: var(--blue-soft);
+    }
+
+    .btn-hud.primary {
+      border-color: var(--blue-core);
+      background: var(--blue-soft);
+      color: var(--accent-white);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-hud.primary:hover {
+      background: var(--blue-core);
+      color: var(--bg-void);
+      box-shadow: 0 0 24px var(--blue-glow);
+    }
+
+    .module-panel {
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-radius: 2px;
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line-dim);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-title span.hl {
+      color: var(--blue-core);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: var(--ink-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-label span {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.1em;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--accent-white);
+      padding: 12px 14px;
+      min-height: 44px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      border-radius: 2px;
+      color-scheme: dark;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--blue-core);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .protocol-box {
+      margin-top: auto;
+      border: 1px solid var(--line-dim);
+      border-left: 2px solid var(--blue-core);
+      background: rgba(3, 6, 12, 0.75);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+      border-radius: 2px;
+    }
+
+    .protocol-box .alert {
+      color: var(--blue-core);
+      margin-bottom: 4px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-content: start;
+    }
+
+    .subject-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-secondary);
+      padding: 15px 10px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+      border-radius: 2px;
+    }
+
+    .subject-chip:hover {
+      border-color: var(--blue-core);
+      color: var(--accent-white);
+    }
+
+    .subject-chip.selected {
+      background: var(--blue-soft);
+      border-color: var(--blue-core);
+      color: var(--accent-white);
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line-dim);
+    }
+
+    .sub-tab {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-secondary);
+      padding: 9px 16px;
+      min-height: 40px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .sub-tab.all-tab {
+      letter-spacing: 0.1em;
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--blue-core);
+    }
+
+    .sub-tab:hover {
+      border-color: var(--blue-core);
+      color: var(--accent-white);
+    }
+
+    .sub-tab.active {
+      background: var(--blue-core);
+      border-color: var(--blue-core);
+      color: var(--bg-void);
+      box-shadow: 0 0 14px var(--blue-glow);
+    }
+
+    .range-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 2fr 96px 1fr 24px 1fr 44px;
+      gap: 10px;
+      align-items: center;
+      background: rgba(4, 7, 13, 0.88);
+      border: 1px solid var(--line-dim);
+      border-left: 2px solid var(--blue-core);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 2px;
+    }
+
+    .all-sector-group {
+      background: rgba(4, 7, 13, 0.88);
+      border: 1px solid var(--line-dim);
+      border-left: 3px solid var(--blue-core);
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      border-radius: 2px;
+    }
+
+    .all-sector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-faint);
+    }
+
+    .all-sector-subject {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-white);
+    }
+
+    .btn-jump-edit {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--blue-core);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-jump-edit:hover {
+      background: var(--blue-core);
+      color: var(--bg-void);
+    }
+
+    .all-range-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      padding: 6px 0;
+    }
+
+    .all-range-item strong {
+      color: var(--ink-primary);
+    }
+
+    .unit-switcher {
+      display: flex;
+      border: 1px solid var(--line-dim);
+      background: var(--bg-input);
+      border-radius: 2px;
+      overflow: hidden;
+      height: 44px;
+    }
+
+    .unit-opt {
+      flex: 1;
+      padding: 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+    }
+
+    .unit-opt.active {
+      background: var(--blue-core);
+      color: var(--bg-void);
+    }
+
+    .btn-delete {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-secondary);
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-delete:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .btn-add-line {
+      background: transparent;
+      border: 1px dashed var(--line-dim);
+      color: var(--blue-core);
+      padding: 13px;
+      min-height: 46px;
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      margin-top: 6px;
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-add-line:hover {
+      border-color: var(--blue-core);
+      background: var(--blue-soft);
+    }
+
+    .confirm-panel {
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card);
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      overflow-y: auto;
+      border-radius: 2px;
+    }
+
+    .confirm-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.14em;
+      margin-bottom: 8px;
+    }
+
+    .confirm-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-white);
+      font-family: var(--font-mono);
+      padding-left: 14px;
+      border-left: 2px solid var(--blue-core);
+    }
+
+    .confirm-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-left: 14px;
+      border-left: 2px solid var(--blue-core);
+    }
+
+    .c-badge {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-primary);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 2px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .status-hud-card {
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card);
+      padding: 18px 20px;
+      text-align: center;
+      border-radius: 2px;
+      position: relative;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .status-hud-card.phase-buffer {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: inset 0 0 24px rgba(245, 158, 11, 0.08);
+    }
+    .status-hud-card.phase-exam {
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: inset 0 0 28px rgba(239, 68, 68, 0.1);
+    }
+
+    .phase-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      border: 1px solid var(--line-dim);
+      background: var(--blue-soft);
+      color: var(--blue-core);
+      border-radius: 2px;
+    }
+    .status-hud-card.phase-buffer .phase-badge {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+    .status-hud-card.phase-exam .phase-badge {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .status-header {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+      text-align: left;
+      border-bottom: 1px solid var(--line-dim);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .exam-title-view {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-white);
+      margin-bottom: 4px;
+    }
+
+    .countdown-display {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 8px;
+      margin: 8px 0 4px;
+    }
+
+    .cd-num {
+      font-family: var(--font-mono);
+      font-size: 3.7rem;
+      font-weight: 800;
+      color: var(--blue-core);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 22px var(--blue-glow);
+    }
+
+    .status-hud-card.phase-buffer .cd-num {
+      color: #fbbf24;
+      text-shadow: 0 0 22px rgba(245, 158, 11, 0.35);
+    }
+    .status-hud-card.phase-exam .cd-num {
+      color: #f87171;
+      text-shadow: 0 0 22px rgba(239, 68, 68, 0.4);
+    }
+
+    .cd-unit {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: 0.1em;
+    }
+
+    .pomo-control-card {
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card);
+      padding: 16px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 2px;
+    }
+
+    .pomo-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .pomo-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.18em;
+    }
+
+    .pomo-adjuster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 3px;
+    }
+
+    .step-trg {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-primary);
+      width: 34px;
+      height: 34px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .step-trg:hover {
+      border-color: var(--blue-core);
+      color: var(--blue-core);
+      background: var(--blue-soft);
+    }
+
+    .pomo-num {
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent-white);
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .btn-start-pomo {
+      width: 100%;
+      padding: 12px;
+      min-height: 44px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-core);
+      color: var(--accent-white);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      border-radius: 2px;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+      transition: all 0.18s ease;
+    }
+
+    .btn-start-pomo:hover {
+      background: var(--blue-core);
+      color: var(--bg-void);
+      box-shadow: 0 0 24px var(--blue-glow);
+    }
+
+    .tasks-hud-panel {
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card);
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .global-progress-box {
+      background: rgba(3, 6, 12, 0.85);
+      border: 1px solid var(--line-dim);
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border-radius: 2px;
+    }
+
+    .gp-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+
+    .gp-title {
+      color: var(--ink-secondary);
+    }
+
+    .gp-stats {
+      color: var(--blue-core);
+      font-weight: 700;
+    }
+
+    .gp-track {
+      width: 100%;
+      height: 8px;
+      background: #020408;
+      border: 1px solid var(--line-dim);
+      position: relative;
+      overflow: hidden;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 19px,
+        rgba(56, 189, 248, 0.12) 19px,
+        rgba(56, 189, 248, 0.12) 20px
+      );
+    }
+
+    .gp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue-deep), var(--blue-core));
+      box-shadow: 0 0 14px var(--blue-glow);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .gp-fill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 2px;
+      height: 100%;
+      background: #ffffff;
+      box-shadow: 0 0 8px #ffffff;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-faint);
+    }
+
+    .filter-chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex: 1;
+    }
+
+    .f-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      min-height: 32px;
+      white-space: nowrap;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .f-chip:hover {
+      border-color: var(--blue-core);
+      color: var(--accent-white);
+    }
+
+    .f-chip.active {
+      background: var(--blue-core);
+      border-color: var(--blue-core);
+      color: var(--bg-void);
+    }
+
+    .f-chip.review-chip.active {
+      background: var(--accent-warn);
+      border-color: var(--accent-warn);
+      color: var(--bg-void);
+    }
+
+    .toggle-incomplete-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      min-height: 32px;
+      white-space: nowrap;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-incomplete-btn.active {
+      border-color: var(--blue-core);
+      background: var(--blue-soft);
+      color: var(--blue-core);
+    }
+
+    .tasks-scroll-box {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .task-node-card {
+      background: rgba(4, 7, 13, 0.88);
+      border: 1px solid var(--line-dim);
+      border-left: 3px solid var(--blue-core);
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-radius: 2px;
+      transition: all 0.18s ease;
+    }
+
+    .task-node-card:hover {
+      border-color: var(--line-bright);
+    }
+
+    .task-node-card.done {
+      border-left-color: var(--accent-done);
+      opacity: 0.48;
+    }
+
+    .task-node-card.review {
+      border-left: 3px solid var(--accent-warn);
+      background: rgba(245, 158, 11, 0.04);
+    }
+
+    .task-info-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .t-sec {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--blue-core);
+      margin-bottom: 4px;
+    }
+
+    .task-node-card.review .t-sec {
+      color: #fbbf24;
+    }
+
+    .t-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--accent-white);
+      margin-bottom: 4px;
+    }
+
+    .t-range {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    .task-mini-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .tmp-track {
+      flex: 1;
+      height: 5px;
+      background: #020408;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      overflow: hidden;
+    }
+
+    .tmp-fill {
+      height: 100%;
+      background: var(--blue-core);
+      box-shadow: 0 0 8px var(--blue-glow);
+      transition: width 0.35s ease;
+    }
+
+    .task-node-card.done .tmp-fill {
+      background: var(--ink-secondary);
+      box-shadow: none;
+    }
+
+    .tmp-pct {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .t-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      min-width: 224px;
+    }
+
+    .btn-t-action {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--blue-core);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 8px 10px;
+      min-height: 36px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .btn-t-action:hover:not(:disabled) {
+      background: var(--blue-core);
+      color: var(--bg-void);
+      border-color: var(--blue-core);
+    }
+
+    .btn-t-action:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-t-action.complete {
+      border-color: rgba(255, 255, 255, 0.28);
+      color: var(--ink-primary);
+    }
+
+    .btn-t-action.complete:hover:not(:disabled) {
+      background: var(--accent-white);
+      color: var(--bg-void);
+      border-color: var(--accent-white);
+    }
+
+    .btn-t-action.adjust-btn {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--ink-primary);
+    }
+
+    .btn-t-action.review-btn {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+
+    .btn-t-action.review-btn:hover:not(:disabled) {
+      background: #f59e0b;
+      color: var(--bg-void);
+      border-color: #f59e0b;
+    }
+
+    .reconfig-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      margin-top: 6px;
+      border-top: 1px solid var(--line-dim);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .sub-footer-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-reconf-sub {
+      background: transparent;
+      border: 1px solid var(--line-dim);
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      min-height: 34px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-reconf-sub:hover {
+      border-color: var(--blue-core);
+      color: var(--blue-core);
+    }
+
+    .btn-reschedule {
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--ink-primary);
+      padding: 6px 12px;
+      min-height: 34px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-reschedule:hover {
+      background: var(--blue-soft);
+      color: var(--blue-core);
+      border-color: var(--blue-core);
+    }
+
+    .cyber-modal {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+    }
+
+    .cyber-modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-surface);
+      border: 1px solid var(--blue-core);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.95), 0 0 30px rgba(56, 189, 248, 0.15);
+      padding: 24px;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+    }
+
+    .modal-header {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--blue-core);
+      letter-spacing: 0.14em;
+      border-bottom: 1px solid var(--line-dim);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--ink-primary);
+      padding-right: 4px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line-faint);
+    }
+
+    .stat-label {
+      color: var(--ink-secondary);
+      font-size: 0.8rem;
+    }
+
+    .stat-val {
+      font-weight: 700;
+      color: var(--blue-core);
+      font-size: 0.95rem;
+    }
+
+    .adj-summary {
+      background: rgba(3, 6, 12, 0.85);
+      border: 1px solid var(--line-dim);
+      padding: 14px;
+      margin-bottom: 16px;
+      line-height: 1.7;
+    }
+
+    .adj-quick-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn-quick-step {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--blue-core);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-quick-step:hover {
+      background: var(--blue-soft);
+      border-color: var(--blue-core);
+    }
+
+    .timer-hud-view {
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card);
+      flex: 1;
+      padding: 22px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 2px;
+    }
+
+    .timer-top-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--line-faint);
+      padding-bottom: 10px;
+    }
+
+    .timer-sec-badge {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--blue-core);
+      letter-spacing: 0.18em;
+      border: 1px solid var(--line-dim);
+      padding: 4px 14px;
+      background: var(--blue-soft);
+    }
+
+    .timer-main-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 64px;
+      width: 100%;
+    }
+
+    .hud-control-btn {
+      width: 118px;
+      height: 82px;
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      border-radius: 2px;
+      color: var(--accent-white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .hud-control-btn:hover {
+      border-color: var(--blue-core);
+      color: var(--blue-core);
+      background: var(--blue-soft);
+    }
+
+    .hud-control-btn.ready-highlight {
+      border-color: var(--blue-core);
+      background: var(--blue-soft);
+      color: var(--blue-core);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    .hud-control-btn.ready-highlight:hover {
+      background: var(--blue-core);
+      color: var(--bg-void);
+    }
+
+    .hud-control-btn.ready-highlight .lbl {
+      color: inherit;
+      font-weight: 700;
+    }
+
+    .hud-control-btn .ico {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .hud-control-btn .lbl {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+    }
+
+    .cyber-ring-wrap {
+      position: relative;
+      width: 276px;
+      height: 276px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cyber-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-base {
+      fill: rgba(56, 189, 248, 0.03);
+      stroke: var(--line-dim);
+      stroke-width: 6;
+    }
+
+    .ring-active {
+      fill: none;
+      stroke: var(--blue-core);
+      stroke-width: 6;
+      stroke-linecap: butt;
+      filter: drop-shadow(0 0 8px var(--blue-glow));
+      transition: stroke-dashoffset 0.5s linear;
+    }
+
+    .ring-time-val {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 3.8rem;
+      font-weight: 800;
+      color: var(--accent-white);
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 20px var(--blue-glow);
+    }
+
+    .timer-caption-bottom {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      min-height: 1.6em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="hud-frame">
+  <!-- トップヘッダー -->
+  <header class="hud-header">
+    <div class="brand-group">
+      <span class="brand-mark"></span>
+      <span>STAPLA // COVERT STUDY OS</span>
+      <span class="clearance-tag">EYES ONLY</span>
+    </div>
+    <div class="header-right">
+      <span class="save-indicator" id="save-status">AUTO-SAVE READY</span>
+      <span style="font-size: 0.72rem; color: var(--ink-secondary); letter-spacing: 0.12em;">
+        <span class="sys-dot"></span>ONLINE
+      </span>
+      <div class="live-clock" id="sys-clock">00:00:00</div>
+    </div>
+  </header>
+
+  <!-- (1) メニュー画面1 -->
+  <div id="screen-menu1" class="screen active">
+    <div style="display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; flex: 1; overflow: hidden;">
+      <div class="module-panel">
+        <div class="panel-title">01 // OPERATION PARAMETERS <span class="hl">[CONFIG]</span></div>
+        <div class="form-group">
+          <div class="form-label">考査名称 / <span>OPERATION CODE</span></div>
+          <input type="text" id="input-exam-name" placeholder="OPERATION CODE" oninput="syncMenu1Inputs()">
+        </div>
+        <div class="date-grid">
+          <div class="form-group">
+            <div class="form-label">考査開始 / <span>START</span></div>
+            <!-- 初期はtextでプレースホルダー表示、タップ時にdateへ切替 -->
+            <input type="text" id="input-start-date" placeholder="FIRST DAY"
+                   onfocus="this.type='date'"
+                   onblur="if(!this.value) this.type='text'"
+                   onchange="syncMenu1Inputs()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">考査終了 / <span>COMPLETE</span></div>
+            <!-- 初期はtextでプレースホルダー表示、タップ時にdateへ切替 -->
+            <input type="text" id="input-end-date" placeholder="LAST DAY"
+                   onfocus="this.type='date'"
+                   onblur="if(!this.value) this.type='text'"
+                   onchange="syncMenu1Inputs()">
+          </div>
+        </div>
+        <div class="protocol-box">
+          <div class="alert">[CLASSIFIED PROTOCOL // 48H BUFFER]</div>
+          ・考査開始の48時間前を一次完了ラインとして自動算出。<br>
+          ・残り48時間〜考査期間中は自動で直前演習・本番モードへ移行。<br>
+          ・入力内容はリアルタイムでローカル保存されます。
+        </div>
+      </div>
+      <div class="module-panel">
+        <div class="panel-title">02 // TARGET SECTORS <span class="hl">[SUBJECTS]</span></div>
+        <div class="chip-grid" id="subject-chips"></div>
+      </div>
+    </div>
+    <div class="hud-footer">
+      <button type="button" class="btn-hud" style="visibility: hidden;">BACK</button>
+      <button type="button" class="btn-hud primary" onclick="goToMenu2()">NEXT // 範囲指定へ</button>
+    </div>
+  </div>
+
+  <!-- (2) メニュー画面2 -->
+  <div id="screen-menu2" class="screen">
+    <div class="module-panel" style="flex: 1; overflow: hidden;">
+      <div class="panel-title">03 // SECTOR RANGES <span class="hl">[WORK / MEMORY]</span></div>
+      <div class="sub-tabs" id="range-subject-tabs"></div>
+      <div class="range-scroll-area" id="range-entries-container"></div>
+      <button type="button" class="btn-add-line" id="btn-add-range" onclick="addRangeEntry()">＋ 範囲データを追加 / ADD SECTOR RANGE</button>
+    </div>
+    <div class="hud-footer">
+      <button type="button" class="btn-hud" onclick="switchScreen('screen-menu1')">BACK</button>
+      <button type="button" class="btn-hud primary" onclick="goToMenu3()">NEXT // 指令確認へ</button>
+    </div>
+  </div>
+
+  <!-- (3) メニュー画面3 -->
+  <div id="screen-menu3" class="screen">
+    <div class="panel-title" style="margin-bottom: 14px;">04 // DIRECTIVE CONFIRMATION <span class="hl">[VERIFY]</span></div>
+    <div class="confirm-panel">
+      <div>
+        <div class="confirm-label">OPERATION CODE / 考査名称</div>
+        <div class="confirm-value" id="conf-exam-name">-</div>
+      </div>
+      <div>
+        <div class="confirm-label">OPERATION WINDOW / 考査期間</div>
+        <div class="confirm-value" id="conf-exam-period">-</div>
+      </div>
+      <div>
+        <div class="confirm-label">ASSIGNED SECTORS & RANGES / 対象教科と範囲</div>
+        <div class="confirm-badges" id="conf-subjects-list"></div>
+      </div>
+    </div>
+    <div class="hud-footer">
+      <button type="button" class="btn-hud" onclick="switchScreen('screen-menu2')">BACK</button>
+      <button type="button" class="btn-hud primary" onclick="initializeOperation()">EXECUTE // 作戦展開</button>
+    </div>
+  </div>
+
+  <!-- (4) メイン画面 -->
+  <div id="screen-main" class="screen">
+    <div class="dashboard-grid">
+      <div class="left-col">
+        <div class="status-hud-card" id="telemetry-card">
+          <div class="status-header" id="telemetry-header">TELEMETRY // COUNTDOWN</div>
+          <div class="exam-title-view" id="main-exam-name">1年 2学期期末考査</div>
+          <div class="countdown-display">
+            <span class="cd-num" id="main-days-left">13</span>
+            <span class="cd-unit" id="main-days-unit">DAYS</span>
+          </div>
+          <div id="main-days-sub" style="font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--ink-muted);">
+            UNTIL OPERATION START
+          </div>
+          <div class="phase-badge" id="phase-status-badge">PHASE 01 // NORMAL</div>
+        </div>
+
+        <div class="pomo-control-card">
+          <div class="status-header">INTERVAL ENGINE</div>
+          <div class="pomo-row">
+            <div class="pomo-lbl">FOCUS</div>
+            <div class="pomo-adjuster">
+              <button type="button" class="step-trg" onclick="adjustPomo('focus', -5)">-</button>
+              <div class="pomo-num" id="pomo-focus-val">50 : 00</div>
+              <button type="button" class="step-trg" onclick="adjustPomo('focus', 5)">+</button>
+            </div>
+          </div>
+          <div class="pomo-row">
+            <div class="pomo-lbl">REST</div>
+            <div class="pomo-adjuster">
+              <button type="button" class="step-trg" onclick="adjustPomo('rest', -5)">-</button>
+              <div class="pomo-num" id="pomo-rest-val">10 : 00</div>
+              <button type="button" class="step-trg" onclick="adjustPomo('rest', 5)">+</button>
+            </div>
+          </div>
+          <div class="pomo-row">
+            <div class="pomo-lbl">SETS</div>
+            <div class="pomo-adjuster">
+              <button type="button" class="step-trg" onclick="adjustPomo('set', -1)">-</button>
+              <div class="pomo-num" id="pomo-set-val">3</div>
+              <button type="button" class="step-trg" onclick="adjustPomo('set', 1)">+</button>
+            </div>
+          </div>
+          <button type="button" class="btn-start-pomo" onclick="startFreePomodoro()">OPEN TIMER // タイマー待機画面へ</button>
+        </div>
+      </div>
+
+      <div class="tasks-hud-panel">
+        <div class="status-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span>DAILY DIRECTIVES // 本日の指令</span>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn-reschedule" onclick="openReviewModal()">要復習リスト</button>
+            <button type="button" class="btn-reschedule" onclick="openAnalyticsModal()">稼働ログ</button>
+            <button type="button" class="btn-reschedule" onclick="runAutoReschedule()">リスケジュール</button>
+          </div>
+        </div>
+
+        <div class="global-progress-box">
+          <div class="gp-meta">
+            <span class="gp-title">OPERATION COMPLETION // 全体進捗状況</span>
+            <span class="gp-stats" id="overall-progress-label">0% (0 / 0 UNITS)</span>
+          </div>
+          <div class="gp-track">
+            <div class="gp-fill" id="overall-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="filter-chips-scroll" id="main-filter-chips"></div>
+          <button type="button" class="toggle-incomplete-btn" id="btn-incomplete-only" onclick="toggleIncompleteOnly()">
+            未完了のみ: OFF
+          </button>
+        </div>
+
+        <div class="tasks-scroll-box" id="daily-tasks-list"></div>
+
+        <div class="reconfig-footer">
+          <span id="footer-phase-note">BUFFER: 48H ALLOCATED // TERMINAL V3</span>
+          <div class="sub-footer-btns">
+            <button type="button" class="btn-reconf-sub" onclick="resetToSetup()">RECONFIGURE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- (5) ポモドーロタイマー実行画面 -->
+  <div id="screen-timer" class="screen">
+    <div class="timer-hud-view">
+      <div class="timer-top-meta">
+        <span>INTERVAL RUNTIME // ISOLATED SESSION</span>
+        <span id="timer-phase-info">STANDBY // FOCUS SET 1 / 3</span>
+      </div>
+      <div class="timer-sec-badge" id="timer-sec-code">SEC-01</div>
+      <div class="timer-main-layout">
+        <button type="button" class="hud-control-btn ready-highlight" id="btn-timer-toggle" onclick="toggleTimerPause()">
+          <span class="ico" id="pause-icon">▶</span>
+          <span class="lbl" id="pause-label">START</span>
+        </button>
+        <div class="cyber-ring-wrap">
+          <svg class="cyber-svg" viewBox="0 0 260 260">
+            <circle class="ring-base" cx="130" cy="130" r="118"></circle>
+            <circle class="ring-active" id="timer-ring-circle" cx="130" cy="130" r="118"
+                    stroke-dasharray="741.4" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-time-val" id="timer-main-digits">50:00</div>
+        </div>
+        <button type="button" class="hud-control-btn" onclick="cancelTimerToMain()">
+          <span class="ico">✕</span>
+          <span class="lbl">ABORT</span>
+        </button>
+      </div>
+      <div class="timer-caption-bottom" id="timer-task-caption"></div>
+      <button type="button" class="btn-hud primary" id="btn-timer-next-phase"
+              style="display: none; margin-top: 8px; min-width: 240px;"
+              onclick="startNextTimerPhase()">
+        START REST // 休憩を開始
+      </button>
+    </div>
+  </div>
+
+  <!-- モーダル: 実消化進捗の微調整 -->
+  <div id="modal-progress-adjust" class="cyber-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>LOG PROGRESS // 実消化ページ・番号調整</span>
+        <button type="button" class="step-trg" onclick="closeProgressAdjustModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="adj-summary" id="adj-task-info"></div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <div class="form-label">
+            <span id="adj-input-label" style="color: var(--ink-primary); font-size: 0.84rem;">到達ページ / 番号を入力</span>
+            <span id="adj-range-hint"></span>
+          </div>
+          <input type="number" id="adj-reached-input" oninput="previewAdjustedProgress()">
+        </div>
+        <div class="adj-quick-btns">
+          <button type="button" class="btn-quick-step" onclick="stepAdjustedInput(-5)">-5</button>
+          <button type="button" class="btn-quick-step" onclick="stepAdjustedInput(-1)">-1</button>
+          <button type="button" class="btn-quick-step" onclick="stepAdjustedInput(1)">+1</button>
+          <button type="button" class="btn-quick-step" onclick="stepAdjustedInput(5)">+5</button>
+          <button type="button" class="btn-quick-step" onclick="setAdjustedToMax()">MAX (全範囲完了)</button>
+        </div>
+        <div id="adj-preview-text" style="color: var(--blue-core); font-size: 0.82rem; margin-bottom: 18px;"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn-hud" onclick="closeProgressAdjustModal()">CANCEL</button>
+          <button type="button" class="btn-hud primary" onclick="applyAdjustedProgress()">APPLY // 進捗を反映</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル: 稼働ログ・統計 -->
+  <div id="modal-analytics" class="cyber-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>OPERATION LOGS // 稼働実績統計</span>
+        <button type="button" class="step-trg" onclick="closeAnalyticsModal()">✕</button>
+      </div>
+      <div class="modal-body" id="analytics-content"></div>
+    </div>
+  </div>
+
+  <!-- モーダル: 要復習リスト -->
+  <div id="modal-review" class="cyber-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>FLAGGED SECTORS // 要復習ターゲット</span>
+        <button type="button" class="step-trg" onclick="closeReviewModal()">✕</button>
+      </div>
+      <div class="modal-body" id="review-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'stapla_covert_data_v3';
+  const ALL_TAB_KEY = '__ALL_SECTORS__';
+
+  const MASTER_SUBJECTS = [
+    '現代の国語', '言語文化', '数学Ⅰ',
+    '数学Ａ', '理数生物', '理数地学',
+    '歴史総合', '公共', '論理・表現Ⅰ',
+    '英語ｺﾐｭﾆｹｰｼｮﾝⅠ', '保健', '情報Ⅰ'
+  ];
+
+  let state = {
+    examName: '',
+    startDate: '',
+    endDate: '',
+    selectedSubjects: [],
+    rangesBySubject: {},
+    pomoFocusMin: 50,
+    pomoRestMin: 10,
+    pomoSets: 3,
+    totalFocusMinutes: 0,
+    tasks: []
+  };
+
+  let activeMenu2Subject = ALL_TAB_KEY;
+  let mainFilterSubject = 'ALL';
+  let filterIncompleteOnly = false;
+  let adjustingTaskIndex = null;
+
+  let timerState = {
+    interval: null,
+    isRunning: false,
+    hasStarted: false,
+    isRest: false,
+    currentSet: 1,
+    totalSeconds: 3000,
+    remainingSeconds: 3000,
+    fromTaskIndex: null,
+    focusSecondsElapsed: 0
+  };
+
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 118;
+
+  let audioCtx = null;
+
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('sys-clock').textContent = now.toTimeString().split(' ')[0];
+  }, 1000);
+
+  window.onload = () => {
+    const saved = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem('stapla_covert_data_v2')
+      || localStorage.getItem('stapla_covert_data_v1');
+
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+      } catch (e) {
+        console.warn('保存データの読み込みに失敗:', e);
+      }
+    }
+
+    const nameInput = document.getElementById('input-exam-name');
+    const startInput = document.getElementById('input-start-date');
+    const endInput = document.getElementById('input-end-date');
+
+    nameInput.value = state.examName || '';
+
+    if (state.startDate) {
+      startInput.type = 'date';
+      startInput.value = state.startDate;
+    } else {
+      startInput.type = 'text';
+      startInput.value = '';
+    }
+
+    if (state.endDate) {
+      endInput.type = 'date';
+      endInput.value = state.endDate;
+    } else {
+      endInput.type = 'text';
+      endInput.value = '';
+    }
+
+    renderSubjectChips();
+
+    if (state.tasks && state.tasks.length > 0) {
+      renderMainScreen();
+      switchScreen('screen-main');
+    }
+  };
+
+  function syncMenu1Inputs() {
+    state.examName = document.getElementById('input-exam-name').value;
+    state.startDate = document.getElementById('input-start-date').value;
+    state.endDate = document.getElementById('input-end-date').value;
+    saveState();
+  }
+
+  function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function renderSubjectChips() {
+    const container = document.getElementById('subject-chips');
+    container.innerHTML = '';
+    MASTER_SUBJECTS.forEach(sub => {
+      const isSelected = state.selectedSubjects.includes(sub);
+      const chip = document.createElement('div');
+      chip.className = `subject-chip ${isSelected ? 'selected' : ''}`;
+      chip.textContent = sub;
+      chip.onclick = () => {
+        if (state.selectedSubjects.includes(sub)) {
+          state.selectedSubjects = state.selectedSubjects.filter(s => s !== sub);
+        } else {
+          state.selectedSubjects.push(sub);
+        }
+        saveState();
+        renderSubjectChips();
+      };
+      container.appendChild(chip);
+    });
+  }
+
+  function goToMenu2() {
+    state.examName = document.getElementById('input-exam-name').value.trim() || '定期考査';
+    state.startDate = document.getElementById('input-start-date').value;
+    state.endDate = document.getElementById('input-end-date').value;
+
+    if (!state.startDate) {
+      alert('[ERROR] 開始日を指定してください。');
+      return;
+    }
+    if (state.selectedSubjects.length === 0) {
+      alert('[ERROR] 教科を1つ以上選択してください。');
+      return;
+    }
+
+    state.selectedSubjects.forEach(sub => {
+      if (!state.rangesBySubject[sub] || state.rangesBySubject[sub].length === 0) {
+        state.rangesBySubject[sub] = [{ title: '', unit: 'P', start: 1, end: 20 }];
+      }
+    });
+
+    if (activeMenu2Subject !== ALL_TAB_KEY && !state.selectedSubjects.includes(activeMenu2Subject)) {
+      activeMenu2Subject = ALL_TAB_KEY;
+    }
+
+    saveState();
+    renderMenu2();
+    switchScreen('screen-menu2');
+  }
+
+  function jumpToSubjectTab(sub) {
+    activeMenu2Subject = sub;
+    renderMenu2();
+  }
+
+  function renderMenu2() {
+    const tabsEl = document.getElementById('range-subject-tabs');
+    tabsEl.innerHTML = '';
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = `sub-tab all-tab ${activeMenu2Subject === ALL_TAB_KEY ? 'active' : ''}`;
+    allBtn.textContent = `ALL SECTORS (${state.selectedSubjects.length})`;
+    allBtn.onclick = () => {
+      activeMenu2Subject = ALL_TAB_KEY;
+      renderMenu2();
+    };
+    tabsEl.appendChild(allBtn);
+
+    state.selectedSubjects.forEach(sub => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `sub-tab ${sub === activeMenu2Subject ? 'active' : ''}`;
+      btn.textContent = sub;
+      btn.onclick = () => {
+        activeMenu2Subject = sub;
+        renderMenu2();
+      };
+      tabsEl.appendChild(btn);
+    });
+
+    const listEl = document.getElementById('range-entries-container');
+    const addBtnEl = document.getElementById('btn-add-range');
+    listEl.innerHTML = '';
+
+    if (activeMenu2Subject === ALL_TAB_KEY) {
+      addBtnEl.style.display = 'none';
+
+      state.selectedSubjects.forEach(sub => {
+        const entries = state.rangesBySubject[sub] || [];
+        const groupEl = document.createElement('div');
+        groupEl.className = 'all-sector-group';
+
+        const validItems = entries.map(e => {
+          const s = parseInt(e.start, 10);
+          const en = parseInt(e.end, 10);
+          const count = (!isNaN(s) && !isNaN(en) && en >= s) ? (en - s + 1) : 0;
+          const prefix = e.unit === 'P' ? 'P.' : '#';
+          const unitLabel = e.unit === 'P' ? 'PAGES' : 'WORDS';
+          return {
+            title: e.title || '名称未設定',
+            rangeStr: (!isNaN(s) && !isNaN(en)) ? `${prefix}${s} - ${prefix}${en}` : '未設定',
+            count,
+            unitLabel
+          };
+        });
+
+        const totalSubUnits = validItems.reduce((acc, item) => acc + item.count, 0);
+
+        groupEl.innerHTML = `
+          <div class="all-sector-head">
+            <div class="all-sector-subject">${sub} <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--blue-core); margin-left:8px;">[TOTAL: ${totalSubUnits} UNITS]</span></div>
+            <button type="button" class="btn-jump-edit" onclick="jumpToSubjectTab('${sub}')">EDIT SECTOR ▸</button>
+          </div>
+          ${validItems.map(item => `
+            <div class="all-range-item">
+              <div><strong>${item.title}</strong> ： <span>${item.rangeStr}</span></div>
+              <div style="color:var(--ink-primary);">${item.count} ${item.unitLabel}</div>
+            </div>
+          `).join('')}
+        `;
+        listEl.appendChild(groupEl);
+      });
+      return;
+    }
+
+    addBtnEl.style.display = 'block';
+    const entries = state.rangesBySubject[activeMenu2Subject] || [];
+
+    entries.forEach((entry, idx) => {
+      const row = document.createElement('div');
+      row.className = 'range-row';
+      row.innerHTML = `
+        <input type="text" placeholder="名称（例：青チャート）" value="${entry.title}"
+               oninput="updateRangeField(${idx}, 'title', this.value)">
+        <div class="unit-switcher">
+          <button type="button" class="unit-opt ${entry.unit === 'P' ? 'active' : ''}"
+                  onclick="updateRangeField(${idx}, 'unit', 'P')">P</button>
+          <button type="button" class="unit-opt ${entry.unit === '#' ? 'active' : ''}"
+                  onclick="updateRangeField(${idx}, 'unit', '#')">#</button>
+        </div>
+        <input type="number" min="1" value="${entry.start}"
+               oninput="updateRangeField(${idx}, 'start', parseInt(this.value, 10))">
+        <span style="text-align:center; color:var(--ink-muted); font-family:var(--font-mono);">-</span>
+        <input type="number" min="1" value="${entry.end}"
+               oninput="updateRangeField(${idx}, 'end', parseInt(this.value, 10))">
+        <button type="button" class="btn-delete" onclick="removeRangeEntry(${idx})">✕</button>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function updateRangeField(idx, field, val) {
+    state.rangesBySubject[activeMenu2Subject][idx][field] = val;
+    saveState();
+    if (field === 'unit') renderMenu2();
+  }
+
+  function addRangeEntry() {
+    if (activeMenu2Subject === ALL_TAB_KEY) return;
+    state.rangesBySubject[activeMenu2Subject].push({
+      title: '',
+      unit: 'P',
+      start: 1,
+      end: 20
+    });
+    saveState();
+    renderMenu2();
+  }
+
+  function removeRangeEntry(idx) {
+    if (activeMenu2Subject === ALL_TAB_KEY) return;
+    const arr = state.rangesBySubject[activeMenu2Subject];
+    if (arr.length > 1) {
+      arr.splice(idx, 1);
+      saveState();
+      renderMenu2();
+    }
+  }
+
+  function goToMenu3() {
+    document.getElementById('conf-exam-name').textContent = state.examName;
+    document.getElementById('conf-exam-period').textContent = `${state.startDate}  |  ${state.endDate || '未指定'}`;
+
+    const wrap = document.getElementById('conf-subjects-list');
+    wrap.innerHTML = '';
+
+    state.selectedSubjects.forEach(sub => {
+      const entries = state.rangesBySubject[sub] || [];
+      const summary = entries
+        .filter(e => !isNaN(e.start) && !isNaN(e.end) && e.end >= e.start)
+        .map(e => `${e.title || 'テキスト'} (${e.unit === 'P' ? 'P.' : '#'}${e.start}-${e.end})`)
+        .join(', ');
+
+      const badge = document.createElement('div');
+      badge.className = 'c-badge';
+      badge.innerHTML = `<strong>${sub}</strong>${summary ? ' : ' + summary : ''}`;
+      wrap.appendChild(badge);
+    });
+
+    switchScreen('screen-menu3');
+  }
+
+  function initializeOperation() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(state.startDate);
+    start.setHours(0, 0, 0, 0);
+
+    const daysLeft = Math.max(1, Math.ceil((start - today) / (1000 * 60 * 60 * 24)));
+    const studyDays = Math.max(1, daysLeft - 2);
+
+    const generatedTasks = [];
+    let secCounter = 1;
+
+    state.selectedSubjects.forEach(sub => {
+      const entries = state.rangesBySubject[sub] || [];
+      entries.forEach(entry => {
+        if (!isNaN(entry.start) && !isNaN(entry.end) && entry.end >= entry.start) {
+          const totalItems = entry.end - entry.start + 1;
+          const perDay = Math.ceil(totalItems / studyDays);
+          const todayEnd = Math.min(entry.end, entry.start + perDay - 1);
+          const todayCount = todayEnd - entry.start + 1;
+
+          const prefix = entry.unit === 'P' ? 'P.' : '#';
+          const unitLabel = entry.unit === 'P' ? 'PAGES' : 'WORDS';
+          const rangeText = `${prefix}${entry.start} - ${prefix}${todayEnd} [${todayCount} ${unitLabel}]`;
+          const shortRange = `${prefix}${entry.start} - ${prefix}${todayEnd}`;
+
+          generatedTasks.push({
+            sec: `SEC-${String(secCounter).padStart(2, '0')}`,
+            subject: sub,
+            title: entry.title || 'テキスト',
+            startPage: entry.start,
+            endPage: entry.end,
+            unit: entry.unit,
+            rangeText: rangeText,
+            shortRange: shortRange,
+            totalItems: totalItems,
+            completedItems: 0,
+            todayCount: todayCount,
+            isDone: false,
+            isReview: false
+          });
+          secCounter++;
+        }
+      });
+    });
+
+    if (generatedTasks.length === 0) {
+      alert('[ERROR] 有効な範囲が設定されていません。');
+      return;
+    }
+
+    state.tasks = generatedTasks;
+    mainFilterSubject = 'ALL';
+    saveState();
+    renderMainScreen();
+    switchScreen('screen-main');
+  }
+
+  function recalculateTaskDirective(task, studyDays) {
+    const remainingItems = Math.max(0, task.totalItems - task.completedItems);
+    const prefix = task.unit === 'P' ? 'P.' : '#';
+    const unitLabel = task.unit === 'P' ? 'PAGES' : 'WORDS';
+
+    if (remainingItems === 0) {
+      task.isDone = true;
+      task.todayCount = 0;
+      task.rangeText = `${prefix}${task.startPage} - ${prefix}${task.endPage} [ALL COMPLETED]`;
+      task.shortRange = `${prefix}${task.startPage} - ${prefix}${task.endPage}`;
+      return;
+    }
+
+    const perDay = Math.ceil(remainingItems / studyDays);
+    const currentStart = task.startPage + task.completedItems;
+    const currentEnd = Math.min(task.endPage, currentStart + perDay - 1);
+    const todayCount = Math.max(1, currentEnd - currentStart + 1);
+
+    task.rangeText = `${prefix}${currentStart} - ${prefix}${currentEnd} [${todayCount} ${unitLabel}]`;
+    task.shortRange = `${prefix}${currentStart} - ${prefix}${currentEnd}`;
+    task.todayCount = todayCount;
+  }
+
+  function runAutoReschedule() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(state.startDate);
+    start.setHours(0, 0, 0, 0);
+
+    const daysLeft = Math.max(1, Math.ceil((start - today) / (1000 * 60 * 60 * 24)));
+    const studyDays = Math.max(1, daysLeft - 2);
+
+    state.tasks.forEach(task => {
+      if (!task.isDone) {
+        recalculateTaskDirective(task, studyDays);
+      }
+    });
+
+    saveState();
+    renderMainScreen();
+    alert('[PROTOCOL] 自動リスケジュールが完了しました。');
+  }
+
+  function updateOperationPhaseUI(daysLeft) {
+    const cardEl = document.getElementById('telemetry-card');
+    const headerEl = document.getElementById('telemetry-header');
+    const numEl = document.getElementById('main-days-left');
+    const unitEl = document.getElementById('main-days-unit');
+    const subEl = document.getElementById('main-days-sub');
+    const badgeEl = document.getElementById('phase-status-badge');
+    const footerNoteEl = document.getElementById('footer-phase-note');
+
+    cardEl.classList.remove('phase-buffer', 'phase-exam');
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(state.startDate);
+    start.setHours(0, 0, 0, 0);
+    const end = state.endDate ? new Date(state.endDate) : new Date(start);
+    end.setHours(0, 0, 0, 0);
+
+    if (today >= start && today <= end) {
+      const examDayNum = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+      cardEl.classList.add('phase-exam');
+      headerEl.textContent = 'TELEMETRY // LIVE EXAMINATION';
+      numEl.textContent = `D-${examDayNum}`;
+      unitEl.textContent = 'DAY';
+      subEl.textContent = 'ACTIVE EXAMINATION WINDOW';
+      badgeEl.textContent = 'PHASE 03 // IN OPERATION';
+      footerNoteEl.textContent = 'MODE: LIVE EXAM DRILL // FOCUS ON WEAK SECTORS';
+    } else if (today > end) {
+      headerEl.textContent = 'TELEMETRY // OPERATION CLOSED';
+      numEl.textContent = 'END';
+      unitEl.textContent = '';
+      subEl.textContent = 'ALL SCHEDULED WINDOWS PASSED';
+      badgeEl.textContent = 'STATUS // ARCHIVED';
+      footerNoteEl.textContent = 'OPERATION COMPLETED // RECONFIGURE FOR NEXT EXAM';
+    } else if (daysLeft <= 2) {
+      cardEl.classList.add('phase-buffer');
+      headerEl.textContent = 'TELEMETRY // FINAL 48H BUFFER';
+      numEl.textContent = daysLeft;
+      unitEl.textContent = daysLeft === 1 ? 'DAY' : 'DAYS';
+      subEl.textContent = 'FINAL REVIEW & MEMORY LOCK';
+      badgeEl.textContent = 'PHASE 02 // FINAL 48H';
+      footerNoteEl.textContent = 'MODE: 48H FINAL REVIEW // PRIORITY: FLAGGED TARGETS';
+    } else {
+      headerEl.textContent = 'TELEMETRY // COUNTDOWN';
+      numEl.textContent = daysLeft;
+      unitEl.textContent = 'DAYS';
+      subEl.textContent = 'UNTIL OPERATION START';
+      badgeEl.textContent = 'PHASE 01 // NORMAL';
+      footerNoteEl.textContent = 'BUFFER: 48H ALLOCATED // TERMINAL V3';
+    }
+  }
+
+  function renderMainFilters() {
+    const wrap = document.getElementById('main-filter-chips');
+    wrap.innerHTML = '';
+
+    const reviewCount = state.tasks.filter(t => t.isReview).length;
+    const subjectsInTasks = [...new Set(state.tasks.map(t => t.subject))];
+
+    const filters = [
+      { key: 'ALL', label: `ALL (${state.tasks.length})`, isReview: false },
+      { key: 'REVIEW', label: `要復習 (${reviewCount})`, isReview: true },
+      ...subjectsInTasks.map(sub => ({ key: sub, label: sub, isReview: false }))
+    ];
+
+    filters.forEach(f => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `f-chip ${f.isReview ? 'review-chip' : ''} ${mainFilterSubject === f.key ? 'active' : ''}`;
+      btn.textContent = f.label;
+      btn.onclick = () => {
+        mainFilterSubject = f.key;
+        renderMainScreen();
+      };
+      wrap.appendChild(btn);
+    });
+
+    const incBtn = document.getElementById('btn-incomplete-only');
+    incBtn.className = `toggle-incomplete-btn ${filterIncompleteOnly ? 'active' : ''}`;
+    incBtn.textContent = `未完了のみ: ${filterIncompleteOnly ? 'ON' : 'OFF'}`;
+  }
+
+  function toggleIncompleteOnly() {
+    filterIncompleteOnly = !filterIncompleteOnly;
+    renderMainScreen();
+  }
+
+  function renderMainScreen() {
+    document.getElementById('main-exam-name').textContent = state.examName;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(state.startDate);
+    start.setHours(0, 0, 0, 0);
+    const daysLeft = Math.max(0, Math.ceil((start - today) / (1000 * 60 * 60 * 24)));
+
+    updateOperationPhaseUI(daysLeft);
+    updatePomoLabels();
+
+    let totalAll = 0;
+    let doneAll = 0;
+    state.tasks.forEach(t => {
+      totalAll += t.totalItems;
+      doneAll += t.completedItems;
+    });
+    const pct = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
+    document.getElementById('overall-progress-label').textContent = `${pct}% (${doneAll} / ${totalAll} UNITS)`;
+    document.getElementById('overall-progress-fill').style.width = `${pct}%`;
+
+    renderMainFilters();
+
+    const listEl = document.getElementById('daily-tasks-list');
+    listEl.innerHTML = '';
+
+    const filteredTasks = state.tasks
+      .map((task, idx) => ({ task, idx }))
+      .filter(({ task }) => {
+        if (filterIncompleteOnly && task.isDone) return false;
+        if (mainFilterSubject === 'REVIEW') return task.isReview;
+        if (mainFilterSubject !== 'ALL') return task.subject === mainFilterSubject;
+        return true;
+      });
+
+    if (filteredTasks.length === 0) {
+      listEl.innerHTML = `
+        <div style="text-align:center; padding: 42px 20px; font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-secondary); border: 1px dashed var(--line-dim);">
+          [NO DIRECTIVES MATCH CURRENT FILTER]<br>条件に一致する指令はありません。
+        </div>
+      `;
+      return;
+    }
+
+    filteredTasks.forEach(({ task, idx }) => {
+      const taskPct = task.totalItems > 0 ? Math.round((task.completedItems / task.totalItems) * 100) : 0;
+      const card = document.createElement('div');
+      card.className = `task-node-card ${task.isDone ? 'done' : ''} ${task.isReview ? 'review' : ''}`;
+      card.innerHTML = `
+        <div class="task-info-col">
+          <div class="t-sec">${task.sec}${task.isReview ? ' // 要復習フラグ' : ''}</div>
+          <div class="t-name">${task.subject} ｜ ${task.title}</div>
+          <div class="t-range">${task.rangeText}</div>
+          <div class="task-mini-progress">
+            <div class="tmp-track">
+              <div class="tmp-fill" style="width: ${taskPct}%;"></div>
+            </div>
+            <div class="tmp-pct">${taskPct}% (${task.completedItems}/${task.totalItems})</div>
+          </div>
+        </div>
+        <div class="t-actions">
+          <button type="button" class="btn-t-action" onclick="startTaskPomodoro(${idx})" ${task.isDone ? 'disabled' : ''}>TIMER</button>
+          <button type="button" class="btn-t-action complete" onclick="completeTask(${idx})" ${task.isDone ? 'disabled' : ''}>
+            ${task.isDone ? 'DONE' : 'COMPLETE'}
+          </button>
+          <button type="button" class="btn-t-action adjust-btn" onclick="openProgressAdjustModal(${idx})">LOG PROGRESS</button>
+          <button type="button" class="btn-t-action review-btn" onclick="toggleReview(${idx})">
+            ${task.isReview ? '復習解除' : '要復習'}
+          </button>
+        </div>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  function openProgressAdjustModal(idx) {
+    adjustingTaskIndex = idx;
+    const task = state.tasks[idx];
+    const prefix = task.unit === 'P' ? 'P.' : '#';
+    const currentReached = task.completedItems > 0
+      ? (task.startPage + task.completedItems - 1)
+      : Math.min(task.endPage, task.startPage + Math.max(0, task.todayCount - 1));
+
+    document.getElementById('adj-task-info').innerHTML = `
+      <div style="color: var(--blue-core); font-size: 0.74rem;">${task.sec} // ${task.subject}</div>
+      <div style="font-size: 1.05rem; font-weight: 700; color: var(--accent-white); margin: 3px 0;">${task.title}</div>
+      <div style="font-size: 0.8rem; color: var(--ink-secondary);">
+        全範囲: ${prefix}${task.startPage} 〜 ${prefix}${task.endPage}（現在 ${task.completedItems} / ${task.totalItems} 完了）
+      </div>
+    `;
+
+    document.getElementById('adj-input-label').textContent =
+      task.unit === 'P' ? '実際に到達したページ番号' : '実際に到達した番号 (#)';
+    document.getElementById('adj-range-hint').textContent =
+      `${task.startPage - 1}（未着手）〜 ${task.endPage}（完了）`;
+
+    const inputEl = document.getElementById('adj-reached-input');
+    inputEl.min = task.startPage - 1;
+    inputEl.max = task.endPage;
+    inputEl.value = currentReached;
+
+    previewAdjustedProgress();
+    document.getElementById('modal-progress-adjust').classList.add('active');
+  }
+
+  function closeProgressAdjustModal() {
+    adjustingTaskIndex = null;
+    document.getElementById('modal-progress-adjust').classList.remove('active');
+  }
+
+  function stepAdjustedInput(delta) {
+    if (adjustingTaskIndex === null) return;
+    const task = state.tasks[adjustingTaskIndex];
+    const inputEl = document.getElementById('adj-reached-input');
+    const cur = parseInt(inputEl.value, 10) || (task.startPage - 1);
+    const next = Math.min(task.endPage, Math.max(task.startPage - 1, cur + delta));
+    inputEl.value = next;
+    previewAdjustedProgress();
+  }
+
+  function setAdjustedToMax() {
+    if (adjustingTaskIndex === null) return;
+    const task = state.tasks[adjustingTaskIndex];
+    document.getElementById('adj-reached-input').value = task.endPage;
+    previewAdjustedProgress();
+  }
+
+  function previewAdjustedProgress() {
+    if (adjustingTaskIndex === null) return;
+    const task = state.tasks[adjustingTaskIndex];
+    const inputVal = parseInt(document.getElementById('adj-reached-input').value, 10);
+    const clamped = isNaN(inputVal)
+      ? (task.startPage - 1)
+      : Math.min(task.endPage, Math.max(task.startPage - 1, inputVal));
+
+    const newCompleted = clamped - task.startPage + 1;
+    const pct = Math.round((newCompleted / task.totalItems) * 100);
+    const prefix = task.unit === 'P' ? 'P.' : '#';
+
+    document.getElementById('adj-preview-text').textContent =
+      newCompleted <= 0
+        ? `▸ 反映後: 未着手 (0 / ${task.totalItems} UNITS・0%)`
+        : `▸ 反映後: ${prefix}${clamped} まで完了 (${newCompleted} / ${task.totalItems} UNITS・${pct}%)`;
+  }
+
+  function applyAdjustedProgress() {
+    if (adjustingTaskIndex === null) return;
+    const task = state.tasks[adjustingTaskIndex];
+    const inputVal = parseInt(document.getElementById('adj-reached-input').value, 10);
+    const clamped = isNaN(inputVal)
+      ? (task.startPage - 1)
+      : Math.min(task.endPage, Math.max(task.startPage - 1, inputVal));
+
+    const newCompleted = clamped - task.startPage + 1;
+    task.completedItems = newCompleted;
+    task.isDone = newCompleted >= task.totalItems;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(state.startDate);
+    start.setHours(0, 0, 0, 0);
+    const daysLeft = Math.max(1, Math.ceil((start - today) / (1000 * 60 * 60 * 24)));
+    const studyDays = Math.max(1, daysLeft - 2);
+
+    recalculateTaskDirective(task, studyDays);
+    saveState();
+    closeProgressAdjustModal();
+    renderMainScreen();
+  }
+
+  function adjustPomo(type, delta) {
+    if (type === 'focus') {
+      state.pomoFocusMin = Math.min(120, Math.max(5, state.pomoFocusMin + delta));
+    } else if (type === 'rest') {
+      // RESTの下限を5分に設定
+      state.pomoRestMin = Math.min(60, Math.max(5, state.pomoRestMin + delta));
+    } else if (type === 'set') {
+      state.pomoSets = Math.min(10, Math.max(1, state.pomoSets + delta));
+    }
+    saveState();
+    updatePomoLabels();
+  }
+
+  function updatePomoLabels() {
+    document.getElementById('pomo-focus-val').textContent = `${String(state.pomoFocusMin).padStart(2, '0')} : 00`;
+    document.getElementById('pomo-rest-val').textContent = `${String(state.pomoRestMin).padStart(2, '0')} : 00`;
+    document.getElementById('pomo-set-val').textContent = state.pomoSets;
+  }
+
+  function completeTask(idx) {
+    const task = state.tasks[idx];
+    if (!task.isDone) {
+      task.isDone = true;
+      task.completedItems = Math.min(task.totalItems, task.completedItems + task.todayCount);
+      saveState();
+      renderMainScreen();
+    }
+  }
+
+  function toggleReview(idx) {
+    state.tasks[idx].isReview = !state.tasks[idx].isReview;
+    saveState();
+    renderMainScreen();
+  }
+
+  function openAnalyticsModal() {
+    let totalAll = 0;
+    let doneAll = 0;
+    state.tasks.forEach(t => {
+      totalAll += t.totalItems;
+      doneAll += t.completedItems;
+    });
+    const pct = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
+    const hours = (state.totalFocusMinutes / 60).toFixed(1);
+
+    const html = `
+      <div class="stat-row"><span class="stat-label">累計集中時間 (FOCUS TIME)</span><span class="stat-val">${state.totalFocusMinutes} 分 (${hours} 時間)</span></div>
+      <div class="stat-row"><span class="stat-label">総合達成率 (PROGRESS)</span><span class="stat-val">${pct}% (${doneAll} / ${totalAll} ユニット)</span></div>
+      <div class="stat-row"><span class="stat-label">登録セクター数 (SECTORS)</span><span class="stat-val">${state.tasks.length} 指令</span></div>
+      <div class="stat-row"><span class="stat-label">要復習フラグ (FLAGGED)</span><span class="stat-val">${state.tasks.filter(t => t.isReview).length} 件</span></div>
+    `;
+    document.getElementById('analytics-content').innerHTML = html;
+    document.getElementById('modal-analytics').classList.add('active');
+  }
+
+  function closeAnalyticsModal() {
+    document.getElementById('modal-analytics').classList.remove('active');
+  }
+
+  function openReviewModal() {
+    const reviewTasks = state.tasks.filter(t => t.isReview);
+    const container = document.getElementById('review-content');
+
+    if (reviewTasks.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding: 32px; color: var(--ink-secondary); line-height: 1.8;">[INFO] 要復習フラグ付きの指令はありません。<br>メイン画面の各カードにある「要復習」ボタンから登録できます。</div>`;
+    } else {
+      let html = '';
+      reviewTasks.forEach(t => {
+        html += `
+          <div style="background: var(--bg-input); border: 1px solid var(--line-dim); border-left: 2px solid #f59e0b; padding: 14px 16px; margin-bottom: 10px; border-radius: 2px;">
+            <div style="font-size:0.72rem; color:#fbbf24; letter-spacing:0.1em;">${t.sec} // ${t.subject}</div>
+            <div style="font-size:1.05rem; font-weight:700; color:var(--accent-white); margin: 4px 0;">${t.title}</div>
+            <div style="font-size:0.84rem; color:var(--ink-secondary);">${t.rangeText}</div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+    document.getElementById('modal-review').classList.add('active');
+  }
+
+  function closeReviewModal() {
+    document.getElementById('modal-review').classList.remove('active');
+  }
+
+  function startFreePomodoro() {
+    launchTimerScreen(null);
+  }
+
+  function startTaskPomodoro(idx) {
+    launchTimerScreen(idx);
+  }
+
+  function initAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTerminalChime(type = 'focus_end') {
+    try {
+      initAudioContext();
+      if (!audioCtx) return;
+
+      const notes = type === 'focus_end' ? [880, 1174.66] : [659.25, 880, 1318.51];
+      notes.forEach((freq, index) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const startTime = audioCtx.currentTime + index * 0.16;
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.35);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(startTime);
+        osc.stop(startTime + 0.36);
+      });
+    } catch (e) {
+      console.warn('Audio notification skipped:', e);
+    }
+  }
+
+  function launchTimerScreen(taskIndex) {
+    clearInterval(timerState.interval);
+    timerState.fromTaskIndex = taskIndex;
+    timerState.isRest = false;
+    timerState.currentSet = 1;
+    timerState.totalSeconds = state.pomoFocusMin * 60;
+    timerState.remainingSeconds = timerState.totalSeconds;
+    timerState.isRunning = false; // 待機状態から開始
+    timerState.focusSecondsElapsed = 0;
+
+    const secLabel = document.getElementById('timer-sec-code');
+    const captionEl = document.getElementById('timer-task-caption');
+    const nextBtn = document.getElementById('btn-timer-next-phase');
+    if (nextBtn) nextBtn.style.display = 'none';
+
+    if (taskIndex !== null) {
+      const task = state.tasks[taskIndex];
+      secLabel.textContent = task.sec;
+      captionEl.textContent = `${task.subject} ｜ ${task.title} (${task.shortRange})`;
+    } else {
+      secLabel.textContent = 'FREE FOCUS SESSION';
+      captionEl.textContent = '';
+    }
+
+    document.getElementById('pause-icon').textContent = '▶';
+    document.getElementById('pause-label').textContent = 'START';
+
+    updateTimerVisuals();
+    switchScreen('screen-timer');
+
+    timerState.interval = setInterval(tickTimer, 1000);
+  }
+
+  function tickTimer() {
+    if (!timerState.isRunning) return;
+
+    if (timerState.remainingSeconds > 0) {
+      timerState.remainingSeconds--;
+      if (!timerState.isRest) {
+        timerState.focusSecondsElapsed++;
+        if (timerState.focusSecondsElapsed % 60 === 0) {
+          state.totalFocusMinutes++;
+          saveState();
+        }
+      }
+      updateTimerVisuals();
+    } else {
+      timerState.isRunning = false;
+      document.getElementById('pause-icon').textContent = '▶';
+      document.getElementById('pause-label').textContent = 'STANDBY';
+
+      const nextBtn = document.getElementById('btn-timer-next-phase');
+
+      if (!timerState.isRest) {
+        playTerminalChime('focus_end');
+        document.getElementById('timer-phase-info').textContent =
+          `FOCUS COMPLETE // SET ${timerState.currentSet} / ${state.pomoSets}`;
+        nextBtn.textContent = `START REST (${state.pomoRestMin} MIN) // 休憩を開始`;
+        nextBtn.style.display = 'inline-block';
+      } else if (timerState.currentSet < state.pomoSets) {
+        playTerminalChime('rest_end');
+        document.getElementById('timer-phase-info').textContent =
+          `REST COMPLETE // READY FOR SET ${timerState.currentSet + 1}`;
+        nextBtn.textContent = `START SET ${timerState.currentSet + 1} // 次の集中を開始`;
+        nextBtn.style.display = 'inline-block';
+      } else {
+        playTerminalChime('rest_end');
+        clearInterval(timerState.interval);
+        document.getElementById('timer-phase-info').textContent = 'ALL SETS COMPLETED // MISSION CLEAR';
+        nextBtn.textContent = 'RETURN TO TERMINAL // メインへ戻る';
+        nextBtn.style.display = 'inline-block';
+      }
+    }
+  }
+
+  function startNextTimerPhase() {
+    initAudioContext();
+    const nextBtn = document.getElementById('btn-timer-next-phase');
+    nextBtn.style.display = 'none';
+
+    if (!timerState.isRest) {
+      timerState.isRest = true;
+      timerState.totalSeconds = state.pomoRestMin * 60;
+      timerState.remainingSeconds = timerState.totalSeconds;
+      timerState.isRunning = true;
+    } else if (timerState.currentSet < state.pomoSets) {
+      timerState.currentSet++;
+      timerState.isRest = false;
+      timerState.totalSeconds = state.pomoFocusMin * 60;
+      timerState.remainingSeconds = timerState.totalSeconds;
+      timerState.isRunning = true;
+    } else {
+      cancelTimerToMain();
+      return;
+    }
+
+    document.getElementById('pause-icon').textContent = 'II';
+    document.getElementById('pause-label').textContent = 'PAUSE';
+    updateTimerVisuals();
+  }
+
+  function updateTimerVisuals() {
+    const mins = Math.floor(timerState.remainingSeconds / 60);
+    const secs = timerState.remainingSeconds % 60;
+    document.getElementById('timer-main-digits').textContent =
+      `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    const modeText = timerState.isRest ? 'REST' : 'FOCUS';
+    const statusSuffix = timerState.isRunning ? '' : ' [STANDBY]';
+    document.getElementById('timer-phase-info').textContent =
+      `${modeText} // SET ${timerState.currentSet} / ${state.pomoSets}${statusSuffix}`;
+
+    const elapsedRatio = 1 - (timerState.remainingSeconds / timerState.totalSeconds);
+    const offset = RING_CIRCUMFERENCE * (1 - elapsedRatio);
+    const ringEl = document.getElementById('timer-ring-circle');
+    ringEl.style.strokeDasharray = RING_CIRCUMFERENCE;
+    ringEl.style.strokeDashoffset = offset;
+  }
+
+  function toggleTimerPause() {
+    initAudioContext();
+    const nextBtn = document.getElementById('btn-timer-next-phase');
+    if (nextBtn) nextBtn.style.display = 'none';
+
+    timerState.isRunning = !timerState.isRunning;
+    document.getElementById('pause-icon').textContent = timerState.isRunning ? 'II' : '▶';
+    document.getElementById('pause-label').textContent = timerState.isRunning ? 'PAUSE' : 'START';
+    updateTimerVisuals();
+  }
+
+  function cancelTimerToMain() {
+    clearInterval(timerState.interval);
+    timerState.isRunning = false;
+    switchScreen('screen-main');
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const el = document.getElementById('save-status');
+    if (el) {
+      const t = new Date().toTimeString().split(' ')[0];
+      el.textContent = `SAVED ${t}`;
+    }
+  }
+
+  function resetToSetup() {
+    if (confirm('[WARNING] 作戦データをリセットして初期設定に戻しますか？')) {
+      state.tasks = [];
+      state.examName = '';
+      state.startDate = '';
+      state.endDate = '';
+      state.selectedSubjects = [];
+      state.rangesBySubject = {};
+
+      document.getElementById('input-exam-name').value = '';
+
+      const startInput = document.getElementById('input-start-date');
+      startInput.type = 'text';
+      startInput.value = '';
+
+      const endInput = document.getElementById('input-end-date');
+      endInput.type = 'text';
+      endInput.value = '';
+
+      saveState();
+      renderSubjectChips();
+      switchScreen('screen-menu1');
+    }
+  }
+</script>
+
+</body>
+</html>
