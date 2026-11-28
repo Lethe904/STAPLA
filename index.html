@@ -307,13 +307,13 @@
     }
 
     .form-group {
-      min-width: 0;
-    }
-    
+  min-width: 0;
+}
+
     .date-grid {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
-    
+
     input[type="date"] {
       display: block;
       width: 100%;
@@ -322,7 +322,7 @@
       -webkit-appearance: none;
       appearance: none;
     }
-    
+
     input:focus {
       outline: none;
       border-color: var(--blue-core);
@@ -1455,12 +1455,12 @@
       <div class="module-panel">
         <div class="panel-title">01 // OPERATION PARAMETERS <span class="hl">[CONFIG]</span></div>
         <div class="form-group">
-          <div class="form-label">考査名称 / <span>OPERATION CODE</span></div>
+          <div class="form-label">考査名称<span>OPERATION CODE</span></div>
           <input type="text" id="input-exam-name" placeholder="OPERATION CODE" oninput="syncMenu1Inputs()">
         </div>
         <div class="date-grid">
           <div class="form-group">
-            <div class="form-label">考査開始 / <span>START</span></div>
+            <div class="form-label">考査開始<span>EXAMINATION START</span></div>
             <!-- 初期はtextでプレースホルダー表示、タップ時にdateへ切替 -->
             <input type="text" id="input-start-date" placeholder="FIRST DAY"
                    onfocus="this.type='date'"
@@ -1468,7 +1468,7 @@
                    onchange="syncMenu1Inputs()">
           </div>
           <div class="form-group">
-            <div class="form-label">考査終了 / <span>COMPLETE</span></div>
+            <div class="form-label">考査終了<span>OPERATION COMPLETE</span></div>
             <!-- 初期はtextでプレースホルダー表示、タップ時にdateへ切替 -->
             <input type="text" id="input-end-date" placeholder="LAST DAY"
                    onfocus="this.type='date'"
@@ -1841,6 +1841,10 @@
 
     if (!state.startDate) {
       alert('[ERROR] 開始日を指定してください。');
+      return;
+    }
+    if (state.endDate && state.endDate < state.startDate) {
+      alert('[ERROR] 考査終了日は考査開始日以降の日付を指定してください。');
       return;
     }
     if (state.selectedSubjects.length === 0) {
